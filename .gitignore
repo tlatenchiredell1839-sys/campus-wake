@@ -1,0 +1,3 @@
+# 本地敏感配置（含校园网账号密码），切勿上传到 GitHub
+config.local.json
+*.local.json
