@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Wake · 校园网启动仪式</title>
+  <style>
+    :root {
+      --bg-0: #090d16;
+      --bg-1: #0f172a;
+      --glass: rgba(17, 25, 42, 0.72);
+      --border: rgba(148, 163, 184, 0.16);
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --ok: #34d399;
+      --ok-glow: rgba(52, 211, 153, 0.35);
+      --warn: #fbbf24;
+      --warn-glow: rgba(251, 191, 36, 0.32);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      background: var(--bg-0);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* 背景环境光 */
+    .ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(60% 55% at 50% 0%, rgba(56, 189, 248, 0.14), transparent 70%),
+        radial-gradient(45% 45% at 85% 90%, rgba(99, 102, 241, 0.14), transparent 70%),
+        radial-gradient(45% 45% at 15% 85%, rgba(16, 185, 129, 0.10), transparent 70%),
+        linear-gradient(160deg, var(--bg-0) 0%, var(--bg-1) 55%, #070b13 100%);
+    }
+
+    .grid-lines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(circle at 50% 48%, black 25%, transparent 78%);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.45;
+      animation: drift 14s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 300px;
+      height: 300px;
+      background: #0284c7;
+      top: -90px;
+      left: -60px;
+    }
+    .orb-2 {
+      width: 260px;
+      height: 260px;
+      background: #4f46e5;
+      bottom: -90px;
+      right: -50px;
+      animation-delay: -5s;
+    }
+    .orb-3 {
+      width: 180px;
+      height: 180px;
+      background: #10b981;
+      bottom: 40px;
+      left: 22%;
+      opacity: 0.22;
+      animation-delay: -9s;
+    }
+
+    @keyframes drift {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(28px, -18px) scale(1.08); }
+    }
+
+    /* 居中主卡片 */
+    .stage {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .card {
+      position: relative;
+      width: min(460px, 100%);
+      padding: 32px 30px 26px;
+      border-radius: 26px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      opacity: 0;
+      transform: translateY(18px) scale(0.97);
+      animation: cardIn 0.75s var(--ease) forwards;
+    }
+
+    @keyframes cardIn {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* 顶部栏 */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-sub);
+    }
+
+    .brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      transition: background 0.4s var(--ease), box-shadow 0.4s var(--ease);
+    }
+
+    .icon-btn {
+      appearance: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      background: rgba(15, 23, 42, 0.5);
+      color: var(--text-sub);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.25s var(--ease);
+    }
+    .icon-btn:hover {
+      color: var(--text-main);
+      border-color: rgba(148, 163, 184, 0.35);
+      background: rgba(30, 41, 59, 0.75);
+    }
+
+    /* 时钟与问候 */
+    .hero {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .clock {
+      font-size: 46px;
+      font-weight: 300;
+      letter-spacing: 0.04em;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(180deg, #ffffff 15%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .date-line {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .greeting {
+      margin-top: 14px;
+      font-size: 17px;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .quote {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--text-sub);
+      min-height: 19px;
+    }
+
+    /* 状态环 */
+    .radar-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 22px 0 18px;
+    }
+
+    .radar {
+      position: relative;
+      width: 108px;
+      height: 108px;
+      display: grid;
+      place-items: center;
+    }
+
+    .ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent-glow);
+      animation: pulseRing 2.2s var(--ease) infinite;
+    }
+    .ring:nth-child(2) {
+      animation-delay: 0.75s;
+    }
+
+    .core {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.16), rgba(15,23,42,0.85));
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      box-shadow:
+        0 0 28px var(--accent-glow),
+        inset 0 0 18px rgba(56, 189, 248, 0.16);
+      display: grid;
+      place-items: center;
+      transition: all 0.5s var(--ease);
+    }
+
+    .core svg {
+      width: 30px;
+      height: 30px;
+      color: var(--accent);
+      transition: color 0.4s var(--ease), transform 0.5s var(--ease);
+    }
+
+    @keyframes pulseRing {
+      0%   { transform: scale(0.72); opacity: 0.9; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
+
+    /* 状态主题切换 */
+    .state-offline .brand-dot {
+      background: var(--warn);
+      box-shadow: 0 0 12px var(--warn);
+    }
+    .state-offline .ring {
+      border-color: var(--warn-glow);
+    }
+    .state-offline .core {
+      border-color: rgba(251, 191, 36, 0.6);
+      box-shadow: 0 0 28px var(--warn-glow), inset 0 0 18px rgba(251, 191, 36, 0.18);
+    }
+    .state-offline .core svg {
+      color: var(--warn);
+    }
+
+    .state-online .brand-dot {
+      background: var(--ok);
+      box-shadow: 0 0 12px var(--ok);
+    }
+    .state-online .ring {
+      border-color: var(--ok-glow);
+      animation-duration: 3s;
+    }
+    .state-online .core {
+      border-color: rgba(52, 211, 153, 0.65);
+      box-shadow: 0 0 32px var(--ok-glow), inset 0 0 18px rgba(52, 211, 153, 0.2);
+    }
+    .state-online .core svg {
+      color: var(--ok);
+      transform: scale(1.06);
+    }
+
+    /* 状态文案与进度条 */
+    .status-box {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .status-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .status-desc {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    .progress-track {
+      margin: 14px auto 0;
+      width: 100%;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      transition: width 0.3s linear, background 0.4s var(--ease);
+    }
+
+    .state-offline .progress-fill {
+      background: linear-gradient(90deg, #fbbf24, #f97316);
+    }
+    .state-online .progress-fill {
+      background: linear-gradient(90deg, #34d399, #22d3ee);
+    }
+
+    /* 按钮组 */
+    .actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: 14px;
+      height: 44px;
+      padding: 0 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.2s var(--ease), box-shadow 0.25s var(--ease), background 0.25s var(--ease), opacity 0.25s var(--ease);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      flex: 1;
+      color: #08101c;
+      background: linear-gradient(135deg, #7dd3fc 0%, #38bdf8 55%, #60a5fa 100%);
+      box-shadow: 0 10px 26px rgba(56, 189, 248, 0.28);
+    }
+    .btn-primary:hover {
+      box-shadow: 0 14px 30px rgba(56, 189, 248, 0.42);
+      transform: translateY(-1px);
+    }
+
+    .state-offline .btn-primary {
+      background: linear-gradient(135deg, #fde68a 0%, #fbbf24 55%, #f59e0b 100%);
+      box-shadow: 0 10px 26px rgba(251, 191, 36, 0.26);
+    }
+    .state-offline .btn-primary:hover {
+      box-shadow: 0 14px 30px rgba(251, 191, 36, 0.4);
+    }
+
+    .state-online .btn-primary {
+      background: linear-gradient(135deg, #6ee7b7 0%, #34d399 60%, #10b981 100%);
+      box-shadow: 0 10px 26px rgba(52, 211, 153, 0.28);
+    }
+
+    .btn-ghost {
+      color: var(--text-sub);
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      font-weight: 500;
+    }
+    .btn-ghost:hover {
+      color: var(--text-main);
+      background: rgba(51, 65, 85, 0.72);
+    }
+
+    /* 快捷工具栏（FlClash 一键启动） */
+    .quick-tools {
+      margin-top: 10px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .tool-btn {
+      flex: 1;
+      appearance: none;
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 13px;
+      border: 1px solid rgba(129, 140, 248, 0.28);
+      background: linear-gradient(135deg, rgba(79, 70, 229, 0.18), rgba(56, 189, 248, 0.12));
+      color: #e0e7ff;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.25s var(--ease);
+    }
+    .tool-btn:hover {
+      border-color: rgba(129, 140, 248, 0.55);
+      background: linear-gradient(135deg, rgba(79, 70, 229, 0.30), rgba(56, 189, 248, 0.22));
+      transform: translateY(-1px);
+      box-shadow: 0 8px 22px rgba(79, 70, 229, 0.22);
+    }
+    .tool-btn:active {
+      transform: scale(0.98);
+    }
+    .tool-btn.launched {
+      border-color: rgba(52, 211, 153, 0.55);
+      background: rgba(16, 185, 129, 0.2);
+      color: #a7f3d0;
+    }
+    .tool-badge {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      letter-spacing: 0.04em;
+    }
+
+    .hints {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    kbd {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(15, 23, 42, 0.7);
+      color: var(--text-sub);
+      margin-right: 4px;
+    }
+
+    /* 设置面板 */
+    .settings-panel {
+      position: absolute;
+      inset: 0;
+      border-radius: 26px;
+      background: rgba(11, 17, 30, 0.96);
+      backdrop-filter: blur(20px);
+      padding: 26px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.3s var(--ease);
+    }
+    .settings-panel.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .settings-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .settings-head h2 {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+    .field input[type="text"],
+    .field input[type="url"] {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .field input:focus {
+      border-color: var(--accent);
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0 4px;
+      font-size: 13px;
+      color: var(--text-main);
+    }
+    .switch-row input {
+      width: 17px;
+      height: 17px;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="grid-lines"></div>
+
+  <main class="stage">
+    <section class="card state-checking" id="card">
+      <div class="topbar">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span id="brandText">CAMPUS WAKE</span>
+        </div>
+        <button class="icon-btn" id="openSettings" title="个性化设置" aria-label="设置">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09c-.658.003-1.25.396-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="hero">
+        <div class="clock" id="clock">00:00</div>
+        <div class="date-line" id="dateLine">-- 月 -- 日 · 星期-</div>
+        <div class="greeting" id="greeting">你好，准备开启新的一天</div>
+        <div class="quote" id="quote">正在检测校园网通道…</div>
+      </div>
+
+      <div class="radar-wrap">
+        <div class="radar">
+          <div class="ring"></div>
+          <div class="ring"></div>
+          <div class="core" id="statusIcon">
+            <!-- 动态切换图标 -->
+          </div>
+        </div>
+      </div>
+
+      <div class="status-box">
+        <div class="status-title" id="statusTitle">正在唤醒连接…</div>
+        <div class="status-desc" id="statusDesc">检查当前设备是否已通过校园网认证</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="primaryBtn">立即检测</button>
+        <button class="btn btn-ghost" id="secondaryBtn">稍后</button>
+      </div>
+
+      <div class="quick-tools">
+        <button class="tool-btn" id="flclashBtn" title="唤醒 FlClash (快捷键 F)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+          <span id="flclashLabel">一键打开 FlClash</span>
+          <span class="tool-badge">F</span>
+        </button>
+      </div>
+
+      <div class="hints">
+        <span><kbd>Enter</kbd><span id="hintEnter">打开认证</span></span>
+        <span><kbd>F</kbd>FlClash</span>
+        <span><kbd>R</kbd>重测</span>
+        <span><kbd>Esc</kbd>关闭</span>
+      </div>
+
+      <!-- 个性化设置层 -->
+      <div class="settings-panel" id="settingsPanel">
+        <div>
+          <div class="settings-head">
+            <h2>启动仪式设置</h2>
+            <button class="icon-btn" id="closeSettings" aria-label="关闭设置">✕</button>
+          </div>
+          <div class="field">
+            <label for="cfgName">称呼（显示在问候语里）</label>
+            <input type="text" id="cfgName" placeholder="例如：同学、林木" />
+          </div>
+          <div class="field">
+            <label for="cfgPortal">校园网登录页地址</label>
+            <input type="url" id="cfgPortal" placeholder="http://www.msftconnecttest.com/redirect" />
+          </div>
+          <div class="switch-row">
+            <span>未联网时倒计时 3 秒自动跳转登录页</span>
+            <input type="checkbox" id="cfgAutoJump" />
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" id="saveSettings">保存并生效</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const ICONS = {
+      checking: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>`,
+      offline: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>`,
+      online: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`
+    };
+
+    const QUOTES = [
+      "一切准备就绪，今天也请保持专注。",
+      "把繁琐交给脚本，把时间留给重要的事。",
+      "信号已就位，灵感随时上线。",
+      "稳稳连接世界，轻装开始今天。"
+    ];
+
+    const STORE_KEY = "campus_wake_cfg_v1";
+    const defaultCfg = {
+      name: "",
+      portalUrl: "http://www.msftconnecttest.com/redirect",
+      autoJump: false
+    };
+
+    function loadCfg() {
+      try {
+        return { ...defaultCfg, ...JSON.parse(localStorage.getItem(STORE_KEY) || "{}") };
+      } catch {
+        return { ...defaultCfg };
+      }
+    }
+    let cfg = loadCfg();
+
+    const $ = (id) => document.getElementById(id);
+    const card = $("card");
+    const statusIcon = $("statusIcon");
+    const statusTitle = $("statusTitle");
+    const statusDesc = $("statusDesc");
+    const progressFill = $("progressFill");
+    const primaryBtn = $("primaryBtn");
+    const secondaryBtn = $("secondaryBtn");
+    const brandText = $("brandText");
+    const hintEnter = $("hintEnter");
+
+    let currentState = "checking";
+    let countdownTimer = null;
+
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      $("clock").textContent = `${hh}:${mm}`;
+
+      const week = ["日", "一", "二", "三", "四", "五", "六"][now.getDay()];
+      $("dateLine").textContent = `${now.getMonth() + 1} 月 ${now.getDate()} 日 · 星期${week}`;
+
+      const h = now.getHours();
+      let greet = "夜深了";
+      if (h >= 5 && h < 11) greet = "早上好";
+      else if (h >= 11 && h < 14) greet = "中午好";
+      else if (h >= 14 && h < 18) greet = "下午好";
+      else if (h >= 18 && h < 23) greet = "晚上好";
+
+      const suffix = cfg.name.trim() ? `，${cfg.name.trim()}` : "";
+      $("greeting").textContent = `${greet}${suffix}`;
+    }
+
+    function clearCountdown() {
+      if (countdownTimer) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+      }
+    }
+
+    function openPortal() {
+      clearCountdown();
+      statusDesc.textContent = "正在前往校园网认证页…";
+      progressFill.style.width = "100%";
+      window.location.href = cfg.portalUrl || defaultCfg.portalUrl;
+    }
+
+    function startAutoCountdown(seconds, onTickLabel, onDone) {
+      clearCountdown();
+      const start = Date.now();
+      const totalMs = seconds * 1000;
+      progressFill.style.width = "0%";
+
+      countdownTimer = setInterval(() => {
+        const elapsed = Date.now() - start;
+        const pct = Math.min(100, (elapsed / totalMs) * 100);
+        const remain = Math.max(0, Math.ceil((totalMs - elapsed) / 1000));
+        progressFill.style.width = `${pct}%`;
+        onTickLabel(remain);
+        if (elapsed >= totalMs) {
+          clearCountdown();
+          onDone();
+        }
+      }, 60);
+    }
+
+    function setState(state) {
+      clearCountdown();
+      currentState = state;
+      card.classList.remove("state-checking", "state-offline", "state-online");
+      card.classList.add(`state-${state}`);
+      statusIcon.innerHTML = ICONS[state];
+
+      if (state === "checking") {
+        brandText.textContent = "SCANNING LINK";
+        statusTitle.textContent = "正在唤醒连接…";
+        statusDesc.textContent = "正在探测当前校园网认证状态";
+        progressFill.style.width = "38%";
+        primaryBtn.textContent = "直接打开登录页";
+        secondaryBtn.textContent = "关闭";
+        hintEnter.textContent = "打开登录页";
+      }
+
+      if (state === "offline") {
+        brandText.textContent = "AUTH REQUIRED";
+        statusTitle.textContent = "校园网尚未认证";
+        $("quote").textContent = "已关闭 Chrome PIN 验证后，点击即可丝滑登录。";
+        primaryBtn.textContent = "一键开启校园网";
+        secondaryBtn.textContent = "暂不登录";
+        hintEnter.textContent = "前往认证";
+
+        if (cfg.autoJump) {
+          startAutoCountdown(
+            3,
+            (sec) => {
+              statusDesc.textContent = `${sec} 秒后自动为你拉起登录页（可按 Esc 取消）`;
+            },
+            openPortal
+          );
+        } else {
+          statusDesc.textContent = "按下回车或点击下方按钮，立即前往认证页";
+          progressFill.style.width = "100%";
+        }
+      }
+
+      if (state === "online") {
+        brandText.textContent = "CONNECTED";
+        statusTitle.textContent = "校园网已就绪";
+        $("quote").textContent = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+        primaryBtn.textContent = "完成并进入桌面";
+        secondaryBtn.textContent = "打开登录页";
+        hintEnter.textContent = "关闭窗口";
+        progressFill.style.width = "100%";
+
+        startAutoCountdown(
+          4,
+          (sec) => {
+            statusDesc.textContent = `网络畅通 · ${sec} 秒后自动收起`;
+          },
+          () => window.close()
+        );
+      }
+    }
+
+    // 通过图片探测外网是否真正连通（不受 file:// CORS 限制）
+    function probeInternet(timeoutMs = 2400) {
+      return new Promise((resolve) => {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("mock") === "online") return resolve(true);
+        if (params.get("mock") === "offline") return resolve(false);
+
+        if (!navigator.onLine) return resolve(false);
+
+        let done = false;
+        const img = new Image();
+        const timer = setTimeout(() => {
+          if (!done) {
+            done = true;
+            resolve(false);
+          }
+        }, timeoutMs);
+
+        img.onload = () => {
+          if (!done) {
+            done = true;
+            clearTimeout(timer);
+            resolve(true);
+          }
+        };
+        img.onerror = () => {
+          if (!done) {
+            done = true;
+            clearTimeout(timer);
+            resolve(false);
+          }
+        };
+        img.src = `https://www.baidu.com/favicon.ico?_t=${Date.now()}`;
+      });
+    }
+
+    async function runCheck() {
+      setState("checking");
+      const params = new URLSearchParams(window.location.search);
+      const hint = params.get("online");
+
+      // 给开场动画留一点呼吸感
+      await new Promise((r) => setTimeout(r, 900));
+
+      if (hint === "1") return setState("online");
+      if (hint === "0") return setState("offline");
+
+      const ok = await probeInternet();
+      setState(ok ? "online" : "offline");
+    }
+
+    // 交互绑定
+    primaryBtn.addEventListener("click", () => {
+      if (currentState === "online") {
+        window.close();
+      } else {
+        openPortal();
+      }
+    });
+
+    secondaryBtn.addEventListener("click", () => {
+      clearCountdown();
+      if (currentState === "online") {
+        openPortal();
+      } else {
+        window.close();
+      }
+    });
+
+    $("openSettings").addEventListener("click", () => {
+      clearCountdown();
+      $("cfgName").value = cfg.name;
+      $("cfgPortal").value = cfg.portalUrl;
+      $("cfgAutoJump").checked = !!cfg.autoJump;
+      $("settingsPanel").classList.add("open");
+    });
+
+    $("closeSettings").addEventListener("click", () => {
+      $("settingsPanel").classList.remove("open");
+    });
+
+    $("saveSettings").addEventListener("click", () => {
+      cfg = {
+        name: $("cfgName").value.trim(),
+        portalUrl: $("cfgPortal").value.trim() || defaultCfg.portalUrl,
+        autoJump: $("cfgAutoJump").checked
+      };
+      localStorage.setItem(STORE_KEY, JSON.stringify(cfg));
+      updateClock();
+      $("settingsPanel").classList.remove("open");
+      setState(currentState);
+    });
+
+    $("flclashBtn").addEventListener("click", launchFlClash);
+
+    function launchFlClash() {
+      const btn = $("flclashBtn");
+      const label = $("flclashLabel");
+      // 暂停自动收起倒计时，方便你继续点选
+      clearCountdown();
+      window.location.href = "flclash://";
+      btn.classList.add("launched");
+      label.textContent = "已发送唤醒请求 · FlClash";
+      statusDesc.textContent = "首次使用如弹出确认框，勾选「始终允许」即可";
+      setTimeout(() => {
+        btn.classList.remove("launched");
+        label.textContent = "一键打开 FlClash";
+      }, 2800);
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if ($("settingsPanel").classList.contains("open")) {
+        if (e.key === "Escape") $("settingsPanel").classList.remove("open");
+        return;
+      }
+      if (e.key === "Enter") {
+        primaryBtn.click();
+      } else if (e.key === "f" || e.key === "F") {
+        launchFlClash();
+      } else if (e.key === "r" || e.key === "R") {
+        runCheck();
+      } else if (e.key === "Escape") {
+        clearCountdown();
+        window.close();
+      }
+    });
+
+    // 启动
+    updateClock();
+    setInterval(updateClock, 10000);
+    runCheck();
+  </script>
+</body>
+</html>
