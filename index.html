@@ -666,7 +666,7 @@
     const STORE_KEY = "campus_wake_cfg_v1";
     const defaultCfg = {
       name: "",
-      portalUrl: "http://www.msftconnecttest.com/redirect",
+      portalUrl: "http://YOUR_PORTAL_IP/",
       autoJump: false
     };
 
@@ -764,12 +764,15 @@
       }
 
       if (state === "offline") {
+        const params = new URLSearchParams(window.location.search);
+        const carrier = params.get("carrier") || "中国移动";
+        const errMsg = params.get("msg") || "";
         brandText.textContent = "AUTH REQUIRED";
-        statusTitle.textContent = "校园网尚未认证";
-        $("quote").textContent = "已关闭 Chrome PIN 验证后，点击即可丝滑登录。";
-        primaryBtn.textContent = "一键开启校园网";
-        secondaryBtn.textContent = "暂不登录";
-        hintEnter.textContent = "前往认证";
+        statusTitle.textContent = `校园网尚未认证（${carrier}）`;
+        $("quote").textContent = errMsg ? `自动直连提示：${errMsg}` : "可点击下方按钮打开登录页兜底。";
+        primaryBtn.textContent = "打开网页登录";
+        secondaryBtn.textContent = "关闭";
+        hintEnter.textContent = "前往登录";
 
         if (cfg.autoJump) {
           startAutoCountdown(
@@ -780,24 +783,30 @@
             openPortal
           );
         } else {
-          statusDesc.textContent = "按下回车或点击下方按钮，立即前往认证页";
+          statusDesc.textContent = "若账号密码无误，重启或重连时会自动直连";
           progressFill.style.width = "100%";
         }
       }
 
       if (state === "online") {
-        brandText.textContent = "CONNECTED";
-        statusTitle.textContent = "校园网已就绪";
-        $("quote").textContent = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+        const params = new URLSearchParams(window.location.search);
+        const isAuto = params.get("auto") === "1";
+        const carrier = params.get("carrier") || "中国移动";
+        const ip = params.get("ip") || "";
+        brandText.textContent = isAuto ? "AUTO CONNECTED" : "CONNECTED";
+        statusTitle.textContent = isAuto ? `${carrier} · 已自动直连` : `校园网已就绪 · ${carrier}`;
+        $("quote").textContent = ip
+          ? `内网 IP：${ip} · 无需快捷填入，无需选运营商`
+          : QUOTES[Math.floor(Math.random() * QUOTES.length)];
         primaryBtn.textContent = "完成并进入桌面";
-        secondaryBtn.textContent = "打开登录页";
+        secondaryBtn.textContent = "打开管理页";
         hintEnter.textContent = "关闭窗口";
         progressFill.style.width = "100%";
 
         startAutoCountdown(
-          4,
+          15,
           (sec) => {
-            statusDesc.textContent = `网络畅通 · ${sec} 秒后自动收起`;
+            statusDesc.textContent = `网络畅通 · ${sec} 秒后自动收起（悬停可暂停，按 F 开 FlClash）`;
           },
           () => window.close()
         );
@@ -898,6 +907,14 @@
     });
 
     $("flclashBtn").addEventListener("click", launchFlClash);
+
+    // 鼠标移入卡片时自动暂停收起倒计时，避免正准备点 FlClash 时窗口关掉
+    card.addEventListener("mouseenter", () => {
+      if (currentState === "online" && countdownTimer) {
+        clearCountdown();
+        statusDesc.textContent = "已暂停自动收起 · 按 F 开 FlClash，按 Esc 关闭";
+      }
+    });
 
     function launchFlClash() {
       const btn = $("flclashBtn");
