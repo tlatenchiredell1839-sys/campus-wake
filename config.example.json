@@ -1,0 +1,8 @@
+{
+  "portalHost": "YOUR_PORTAL_IP",
+  "portalPort": 801,
+  "account": "YOUR_ACCOUNT",
+  "password": "YOUR_PASSWORD",
+  "carrierSuffix": "@cmcc",
+  "carrierLabel": "中国移动"
+}
